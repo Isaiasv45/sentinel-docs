@@ -211,6 +211,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 80px; }
   display: flex; align-items: center; gap: 8px;
   background: var(--warn-soft); color: #6e4200; border: 1px solid #f1d8a6; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 14px;
 }
+.readonly-banner svg { width: 18px; height: 18px; flex: none; }
 
 .editor-shell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .editor-shell .ql-toolbar.ql-snow {
