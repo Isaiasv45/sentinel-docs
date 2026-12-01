@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SEED_USERS = [
-  { id: 'u_alice', email: 'alice@ajaia.test', name: 'Alice Owner' },
-  { id: 'u_bob', email: 'bob@ajaia.test', name: 'Bob Editor' },
-  { id: 'u_carol', email: 'carol@ajaia.test', name: 'Carol Viewer' },
+  { id: 'u_alice', email: 'alice@sentinel.test', name: 'Alice Owner' },
+  { id: 'u_bob', email: 'bob@sentinel.test', name: 'Bob Editor' },
+  { id: 'u_carol', email: 'carol@sentinel.test', name: 'Carol Viewer' },
 ];
 
 function openDb(file = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'app.db')) {
@@ -50,8 +50,8 @@ function seedWelcomeDoc(db) {
   db.prepare('INSERT INTO documents (id, owner_id, title, content, created_at, updated_at) VALUES (?,?,?,?,?,?)').run(
     'd_welcome',
     'u_alice',
-    'Welcome to Ajaia Docs',
-    '<h1>Welcome to Ajaia Docs</h1><p>This document is owned by <strong>Alice</strong>, shared with <em>Bob</em> as an <u>editor</u> and with Carol as a viewer.</p><h2>Try it</h2><ul><li>Format text with the toolbar</li><li>Rename the document from the title field</li><li>Import a .txt, .md or .docx file</li></ul><ol><li>Log in as a different user</li><li>Open "Shared with me"</li></ol>',
+    'Welcome to Sentinel Docs',
+    '<h1>Welcome to Sentinel Docs</h1><p>This document is owned by <strong>Alice</strong>, shared with <em>Bob</em> as an <u>editor</u> and with Carol as a viewer.</p><h2>Try it</h2><ul><li>Format text with the toolbar</li><li>Rename the document from the title field</li><li>Import a .txt, .md or .docx file</li></ul><ol><li>Log in as a different user</li><li>Open "Shared with me"</li></ol>',
     now,
     now
   );

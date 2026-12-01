@@ -3,4 +3,4 @@ const { createApp } = require('./app');
 
 const port = Number(process.env.PORT) || 3000;
 const app = createApp(openDb());
-app.listen(port, () => console.log(`Ajaia Docs running on http://localhost:${port}`));
+app.listen(port, () => console.log(`Sentinel Docs running on http://localhost:${port}`));

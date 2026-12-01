@@ -1,6 +1,6 @@
 Project Brief
 
-This is a plain text file imported into Ajaia Docs.
+This is a plain text file imported into Sentinel Docs.
 Each blank line starts a new paragraph.
 
 Goal: help teams move faster on shared work.

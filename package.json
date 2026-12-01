@@ -1,7 +1,7 @@
 {
-  "name": "ajaia-docs",
+  "name": "sentinel-docs",
   "version": "1.0.0",
-  "description": "Lightweight collaborative document editor (Ajaia take-home)",
+  "description": "Lightweight collaborative document editor",
   "main": "src/server.js",
   "type": "commonjs",
   "engines": {

@@ -34,7 +34,7 @@ test('requires login', async () => {
 });
 
 test('create, rename, edit and reopen a document with formatting preserved', async () => {
-  const alice = await login('alice@ajaia.test');
+  const alice = await login('alice@sentinel.test');
   const created = await (await alice('/api/documents', { method: 'POST', json: {} })).json();
   assert.equal(created.title, 'Untitled document');
   assert.equal(created.role, 'owner');
@@ -49,7 +49,7 @@ test('create, rename, edit and reopen a document with formatting preserved', asy
 });
 
 test('validates input', async () => {
-  const alice = await login('alice@ajaia.test');
+  const alice = await login('alice@sentinel.test');
   const { id } = await (await alice('/api/documents', { method: 'POST', json: {} })).json();
   assert.equal((await alice(`/api/documents/${id}`, { method: 'PATCH', json: { title: '   ' } })).status, 400);
   assert.equal((await alice(`/api/documents/${id}`, { method: 'PATCH', json: { title: 'x'.repeat(121) } })).status, 400);
@@ -57,17 +57,17 @@ test('validates input', async () => {
 });
 
 test('sharing: owner grants access, roles are enforced, strangers get 404', async () => {
-  const alice = await login('alice@ajaia.test');
-  const bob = await login('bob@ajaia.test');
-  const carol = await login('carol@ajaia.test');
+  const alice = await login('alice@sentinel.test');
+  const bob = await login('bob@sentinel.test');
+  const carol = await login('carol@sentinel.test');
   const { id } = await (await alice('/api/documents', { method: 'POST', json: { title: 'Secret' } })).json();
 
   // Not shared yet: invisible to Bob.
   assert.equal((await bob(`/api/documents/${id}`)).status, 404);
 
   // Share with Bob (editor) and Carol (viewer).
-  assert.equal((await alice(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'bob@ajaia.test', role: 'editor' } })).status, 200);
-  assert.equal((await alice(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'carol@ajaia.test', role: 'viewer' } })).status, 200);
+  assert.equal((await alice(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'bob@sentinel.test', role: 'editor' } })).status, 200);
+  assert.equal((await alice(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'carol@sentinel.test', role: 'viewer' } })).status, 200);
 
   // Shows up under "shared" for Bob, under "owned" for Alice.
   const bobList = await (await bob('/api/documents')).json();
@@ -82,7 +82,7 @@ test('sharing: owner grants access, roles are enforced, strangers get 404', asyn
   assert.equal((await carol(`/api/documents/${id}`, { method: 'PATCH', json: { content: '<p>no</p>' } })).status, 403);
 
   // Only the owner manages sharing or deletes.
-  assert.equal((await bob(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'carol@ajaia.test', role: 'editor' } })).status, 403);
+  assert.equal((await bob(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'carol@sentinel.test', role: 'editor' } })).status, 403);
   assert.equal((await bob(`/api/documents/${id}`, { method: 'DELETE' })).status, 403);
 
   // Revoking access removes it.
@@ -92,7 +92,7 @@ test('sharing: owner grants access, roles are enforced, strangers get 404', asyn
 });
 
 test('sharing with an unknown user fails clearly', async () => {
-  const alice = await login('alice@ajaia.test');
+  const alice = await login('alice@sentinel.test');
   const { id } = await (await alice('/api/documents', { method: 'POST', json: {} })).json();
   const res = await alice(`/api/documents/${id}/shares`, { method: 'PUT', json: { email: 'nobody@x.test', role: 'editor' } });
   assert.equal(res.status, 404);
@@ -100,7 +100,7 @@ test('sharing with an unknown user fails clearly', async () => {
 });
 
 test('import: markdown file becomes a formatted document; unsupported types rejected', async () => {
-  const alice = await login('alice@ajaia.test');
+  const alice = await login('alice@sentinel.test');
   const md = new FormData();
   md.append('file', new Blob(['# Title\n\nSome **bold** text\n\n- one\n- two\n']), 'notes.md');
   const res = await alice('/api/documents/import', { method: 'POST', form: md });
@@ -117,7 +117,7 @@ test('import: markdown file becomes a formatted document; unsupported types reje
 });
 
 test('import strips script tags', async () => {
-  const alice = await login('alice@ajaia.test');
+  const alice = await login('alice@sentinel.test');
   const fd = new FormData();
   fd.append('file', new Blob(['hello\n\n<script>alert(1)</script>']), 'evil.md');
   const doc = await (await alice('/api/documents/import', { method: 'POST', form: fd })).json();
