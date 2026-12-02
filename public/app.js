@@ -96,7 +96,7 @@
   async function renderLogin() {
     const users = await api('/api/users');
     view.innerHTML = `<div class="login-wrap"><div class="login">
-      <span class="logo">A</span>
+      <span class="logo">S</span>
       <h1>Welcome to Sentinel Docs</h1>
       <p>Pick a demo account to sign in. Switch to a second user to see sharing in action.</p>
       ${users.map((u) => `<button class="user-option" data-email="${esc(u.email)}">${avatar(u.name, u.email, 'lg')}
