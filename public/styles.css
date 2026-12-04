@@ -98,6 +98,25 @@ button { font: inherit; cursor: pointer; }
 .userbox strong { color: var(--text); font-weight: 600; }
 @media (max-width: 560px) { .userbox .who-name { display: none; } .topbar { padding: 10px 16px; } }
 
+/* ---------- Topbar menu ---------- */
+.menu { position: relative; }
+.menu .icon-btn .ico { width: 22px; height: 22px; }
+.menu-list {
+  position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; z-index: 20;
+  display: grid; gap: 2px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg), var(--edge);
+}
+.menu-list[hidden] { display: none; } /* display: grid above would otherwise override [hidden] */
+.menu-list a, .menu-list button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 10px; border: 0; border-radius: 7px; background: none;
+  color: var(--text); font-size: 14px; font-weight: 500; text-align: left;
+}
+.menu-list a:hover, .menu-list button:hover,
+.menu-list a:focus-visible, .menu-list button:focus-visible { background: var(--surface-2); color: var(--text); outline: none; }
+.menu-list .ico { width: 16px; height: 16px; flex: none; color: var(--muted); }
+
 /* ---------- Avatars ---------- */
 .avatar {
   --h: 230;

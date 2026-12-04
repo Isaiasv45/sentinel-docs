@@ -43,6 +43,8 @@
     eye: svg('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'),
     arrow: svg('<path d="M5 12h14M12 5l7 7-7 7"/>'),
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
+    menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+    code: svg('<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'),
   };
 
   function toast(msg, isError = false) {
@@ -80,15 +82,59 @@
     return { method: 'POST', body: fd };
   }
 
+  // Shared by the home page buttons and the topbar menu.
+  async function createDoc() {
+    const doc = await api('/api/documents', { method: 'POST', json: {} });
+    location.hash = `#/doc/${doc.id}`;
+  }
+
+  async function importDoc() {
+    const file = await pickFile();
+    if (!file) return;
+    try {
+      const doc = await api('/api/documents/import', uploadForm(file));
+      toast(`Imported "${doc.title}"`);
+      location.hash = `#/doc/${doc.id}`;
+    } catch (e) { toast(e.message, true); }
+  }
+
+  function setMenu(open) {
+    const list = document.getElementById('menuList');
+    if (!list) return;
+    list.hidden = !open;
+    document.getElementById('menuBtn').setAttribute('aria-expanded', String(open));
+  }
+
+  // Registered once (not in renderUserbox, which runs on every route) so listeners don't pile up.
+  document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
   function renderUserbox() {
     if (!me) { userbox.innerHTML = ''; return; }
     userbox.innerHTML = `${avatar(me.name, me.email, 'sm')}<span class="who-name">Signed in as <strong>${esc(me.name)}</strong></span>
-      <button class="btn" id="logoutBtn">Switch user</button>`;
+      <button class="btn" id="logoutBtn">Switch user</button>
+      <div class="menu">
+        <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuList">${ICON.menu}</button>
+        <div class="menu-list" id="menuList" role="menu" hidden>
+          <a href="#/" role="menuitem">${ICON.file} My documents</a>
+          <button role="menuitem" data-action="new">${ICON.plus} New document</button>
+          <button role="menuitem" data-action="import">${ICON.upload} Import file</button>
+          <a href="https://github.com/Isaiasv45/sentinel-docs" target="_blank" rel="noopener" role="menuitem">${ICON.code} View source on GitHub</a>
+        </div>
+      </div>`;
     document.getElementById('logoutBtn').onclick = async () => {
       await api('/api/logout', { method: 'POST' });
       me = null;
       location.hash = '#/';
       route();
+    };
+    document.getElementById('menuBtn').onclick = () => setMenu(document.getElementById('menuList').hidden);
+    document.getElementById('menuList').onclick = (e) => {
+      const item = e.target.closest('[role="menuitem"]');
+      if (!item) return;
+      setMenu(false);
+      if (item.dataset.action === 'new') createDoc();
+      if (item.dataset.action === 'import') importDoc();
     };
   }
 
@@ -142,19 +188,8 @@
       <h2 class="section-title">Shared with me <span class="count">${shared.length}</span></h2>
       ${shared.length ? `<ul class="doc-list">${shared.map((d) => docRow(d, true)).join('')}</ul>` : emptyState(ICON.users, 'Nothing shared yet', 'Documents other people share with you will show up here.')}
     `;
-    document.getElementById('newBtn').onclick = async () => {
-      const doc = await api('/api/documents', { method: 'POST', json: {} });
-      location.hash = `#/doc/${doc.id}`;
-    };
-    document.getElementById('importBtn').onclick = async () => {
-      const file = await pickFile();
-      if (!file) return;
-      try {
-        const doc = await api('/api/documents/import', uploadForm(file));
-        toast(`Imported "${doc.title}"`);
-        location.hash = `#/doc/${doc.id}`;
-      } catch (e) { toast(e.message, true); }
-    };
+    document.getElementById('newBtn').onclick = createDoc;
+    document.getElementById('importBtn').onclick = importDoc;
   }
 
   async function renderEditor(id) {
